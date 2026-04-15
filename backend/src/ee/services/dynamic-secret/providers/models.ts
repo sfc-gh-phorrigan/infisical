@@ -359,6 +359,29 @@ export const DynamicSecretSnowflakeSchema = z.object({
   renewStatement: z.string().trim().optional()
 });
 
+export const DynamicSecretSnowflakeKeyPairSchema = z.discriminatedUnion("authType", [
+  z.object({
+    authType: z.literal("keypair"),
+    accountId: z.string().trim().min(1),
+    orgId: z.string().trim().min(1),
+    username: z.string().trim().min(1),
+    privateKey: z.string().trim().min(1).describe("PKCS#8 PEM private key for the Snowflake admin service account"),
+    creationStatement: z.string().trim().min(1),
+    revocationStatement: z.string().trim().min(1),
+    renewStatement: z.string().trim().optional()
+  }),
+  z.object({
+    authType: z.literal("password"),
+    accountId: z.string().trim().min(1),
+    orgId: z.string().trim().min(1),
+    username: z.string().trim().min(1),
+    password: z.string().trim().min(1),
+    creationStatement: z.string().trim().min(1),
+    revocationStatement: z.string().trim().min(1),
+    renewStatement: z.string().trim().optional()
+  })
+]);
+
 export const AzureEntraIDSchema = z.object({
   tenantId: z.string().trim().min(1),
   userId: z.string().trim().min(1),
@@ -693,6 +716,7 @@ export enum DynamicSecretProviders {
   Ldap = "ldap",
   SapHana = "sap-hana",
   Snowflake = "snowflake",
+  SnowflakeKeyPair = "snowflake-keypair",
   Totp = "totp",
   SapAse = "sap-ase",
   Kubernetes = "kubernetes",
@@ -732,6 +756,7 @@ export const DynamicSecretProviderSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal(DynamicSecretProviders.AzureSqlDatabase), inputs: DynamicSecretAzureSqlDBSchema }),
   z.object({ type: z.literal(DynamicSecretProviders.Ldap), inputs: LdapSchema }),
   z.object({ type: z.literal(DynamicSecretProviders.Snowflake), inputs: DynamicSecretSnowflakeSchema }),
+  z.object({ type: z.literal(DynamicSecretProviders.SnowflakeKeyPair), inputs: DynamicSecretSnowflakeKeyPairSchema }),
   z.object({ type: z.literal(DynamicSecretProviders.Totp), inputs: DynamicSecretTotpSchema }),
   z.object({ type: z.literal(DynamicSecretProviders.Kubernetes), inputs: DynamicSecretKubernetesSchema }),
   z.object({ type: z.literal(DynamicSecretProviders.Vertica), inputs: DynamicSecretVerticaSchema }),
